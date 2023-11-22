@@ -1,37 +1,37 @@
-Integrating tags from the Sprockets module into your module
-============================================================
+# Integrating tags from the Sprockets module into your module
 
-1. Add a non-persistable variable to your object class file:
-------------------------------------------------------------
+## 1. Add a non-persistable variable to your object class file:
 
 `$this->initNonPersistableVar('tag', XOBJ_DTYPE_INT, 'tag', FALSE, FALSE, FALSE, TRUE);`
 
 Set a control for this variable, using a selectmulti. Only display the tag fields if the sprockets module is installed:
 
-`$sprocketsModule = icms_getModuleInfo('sprockets');
-      if (icms_get_module_status("sprockets"))
-      {
-           $this->setControl('tag', array(
-           'name' => 'selectmulti',
-           'itemHandler' => 'tag',
-           'method' => 'getTags',
-           'module' => 'sprockets'));
-      }
-      else
-      {
-           $this->hideFieldFromForm('tag');
-           $this->hideFieldFromSingleView ('tag');
-      }`
+`
+    $sprocketsModule = icms_getModuleInfo('sprockets');
+    if (icms_get_module_status("sprockets"))
+    {
+         $this->setControl('tag', array(
+         'name' => 'selectmulti',
+         'itemHandler' => 'tag',
+         'method' => 'getTags',
+         'module' => 'sprockets'));
+    }
+    else
+    {
+         $this->hideFieldFromForm('tag');
+         $this->hideFieldFromSingleView ('tag');
+    }
+`
 
 Add matching language constants in /language/common.php:
 
 `define("_CO_LIBRARY_PUBLICATION_TAG", "Tags");
-`define("_CO_LIBRARY_PUBLICATION_TAG_DSC", "Select the tags (subjects) you wish to label this object with.");
+define("_CO_LIBRARY_PUBLICATION_TAG_DSC", "Select the tags (subjects) you wish to label this object with.");`
 
-2. Add some code to your object handler class file, in the afterSave() method:
+## 2. Add some code to your object handler class file, in the afterSave() method:
 ------------------------------------------------------------------------------
-
-`protected function afterSave(& $obj)
+    `
+     protected function afterSave(& $obj)
      {         `
           $sprockets_taglink_handler = '';
           $sprocketsModule = icms::handler("icms_module")->getByDirname("sprockets");
@@ -52,7 +52,7 @@ Add matching language constants in /language/common.php:
 
 3. Add some code to your object handler class file in the afterDelete() method:
 -------------------------------------------------------------------------------
-
+`
 /**
      * Deletes notification subscriptions and taglinks, called when an object is deleted
      *
@@ -75,10 +75,11 @@ Add matching language constants in /language/common.php:
          
           return TRUE;
      }
+`
 
 4. Add the loadTags() method to your object class:
 --------------------------------------------------
-
+`
 /**
      * Load tags linked to this publication
      *
@@ -97,16 +98,11 @@ Add matching language constants in /language/common.php:
                $this->setVar('tag', $ret);
           }
      }
+`
 
 5. Call loadTags() in your /admin/object.php file:
 ---------------------------------------------------
-
-/**
-* Edit a Publication
-*
-* @param int $publication_id Publication id to be edited
-*/
-function editPublication($pubObj) 
+`function editPublication($pubObj) 
 {
      global $library_publication_handler, $icmsModule, $icmsAdminTpl;
 
@@ -115,11 +111,13 @@ function editPublication($pubObj)
           $icmsModule->displayAdminMenu(0, _AM_LIBRARY_PUBLICATIONS . " > " . _CO_ICMS_EDITING);
           $sform = $pubObj->getForm(_AM_LIBRARY_PUBLICATION_EDIT, "addpublication");
           $sform->assign($icmsAdminTpl);
-     } else { etc...
-
+     } else 
+     { etc... }
+}
+`
 6. Add a tag select box on your object admin page (or on the user side index page), to sort the contents:
 ---------------------------------------------------------------------------------------------------------
-
+`
 // Display tag select box
 if (icms_get_module_status("sprockets")) {
      $tag_select_box = '';
@@ -134,14 +132,13 @@ if (icms_get_module_status("sprockets")) {
           echo $tag_select_box;
      }
 }
+`
 
 7. Check for a tag_id parameter on the page, which you will use as an additional $criteria to filter results
 -------------------------------------------------------------------------------------------------------------
-
+`
 $clean_tag_id = isset($_GET['tag_id']) ?(int)$_GET['tag_id'] : 0 ;
-
 ...
-
 // Get a list of message IDs belonging to this tag
 $criteria = new icms_db_criteria_Compo();
 $criteria->add(new icms_db_criteria_Item('tid', $clean_tag_id));
@@ -157,15 +154,12 @@ $tagged_message_list = "('" . implode("','", $tagged_message_list) . "')";
 // Use the list as an additional criteria to filter the persistable table or your contents page...
 $criteria = new icms_db_criteria_Compo();
 $criteria->add(new icms_db_criteria_Item('message_id', $tagged_message_list, 'IN'));
-
 ...
-
 If there are no criteria, then clear/initialise the $criteria before proceeding
 if (empty($criteria)) {
 	$criteria = null;
 }
-
 ...
-
 // The list of object IDs in the criteria will filter the table according to the selected tag
 $objectTable = new icms_ipf_view_Table($contact_message_handler, $criteria);
+`
